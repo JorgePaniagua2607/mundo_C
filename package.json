@@ -1,0 +1,15 @@
+{
+  "name": "mundo-segun-c",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Plataforma interactiva de aprendizaje de programación en C — El mundo según C",
+  "scripts": {
+    "dev:client": "npm --prefix client run dev",
+    "dev:server": "npm --prefix server run dev",
+    "build:client": "npm --prefix client run build",
+    "build:server": "npm --prefix server run build",
+    "build": "npm run build:client && npm run build:server",
+    "verify:chapters": "node scripts/verify-chapters.mjs",
+    "test": "npm --prefix client run test && npm --prefix server run test"
+  }
+}

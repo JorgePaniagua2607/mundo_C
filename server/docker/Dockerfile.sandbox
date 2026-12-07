@@ -1,0 +1,24 @@
+FROM alpine:3.20
+
+RUN apk add --no-cache gcc musl-dev coreutils \
+    && adduser -D -u 10001 -h /home/sandbox -s /sbin/nologin sandbox
+
+RUN printf '#!/bin/sh\n\
+gcc -Wall -fno-diagnostics-color "$@" -o /tmp/programa\n\
+GCC_EXIT=$?\n\
+if [ "$GCC_EXIT" -ne 0 ]; then\n\
+  printf "\\n__MUNDO_C_COMPILE_FAILED__:%%d\\n" "$GCC_EXIT" >&2\n\
+  exit "$GCC_EXIT"\n\
+fi\n\
+timeout --signal=KILL 3s /tmp/programa\n\
+RUN_EXIT=$?\n\
+if [ "$RUN_EXIT" -eq 124 ] || [ "$RUN_EXIT" -eq 137 ]; then\n\
+  printf "\\n__MUNDO_C_TIMEOUT__\\n" >&2\n\
+fi\n\
+exit "$RUN_EXIT"\n' > /usr/local/bin/sandbox-run \
+    && chmod 0755 /usr/local/bin/sandbox-run
+
+WORKDIR /workspace
+USER 10001:10001
+
+ENTRYPOINT ["/usr/local/bin/sandbox-run"]
